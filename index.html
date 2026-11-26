@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" class="js">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Classic cars dual-wave scroll showcase and editorial archive"
+    />
+    <link rel="stylesheet" href="https://use.typekit.net/rue2ale.css" />
+    <link rel="stylesheet" href="https://use.typekit.net/hrf4hvy.css" />
+    <title>Classic Cars Showcase</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="src/dual-wave/style.css" />
+    <link rel="stylesheet" href="src/transition/style.css" />
+  </head>
+  <body class="loading">
+    <main id="smooth-wrapper" class="container">
+      <div id="smooth-content">
+        <div class="spacer"></div>
+        <div
+          class="dual-wave-wrapper"
+          data-animation="dual-wave"
+          data-wave-number="12"
+          data-wave-speed="1"
+        >
+          <div class="wave-column wave-column-left"></div>
+          <div
+            class="image-thumbnail-wrapper"
+            role="button"
+            tabindex="0"
+            aria-label="View car details"
+          >
+            <img alt="" class="image-thumbnail" />
+          </div>
+          <div class="wave-column wave-column-right"></div>
+        </div>
+        <div class="spacer-bottom"></div>
+      </div>
+    </main>
+
+    <section class="content" aria-hidden="true">
+      <div class="content__backdrop"></div>
+      <div class="content-wrapper">
+        <figure class="content__preview-img">
+          <img alt="" />
+        </figure>
+        <div class="content__group-list">
+          <button class="content__back" type="button">&larr; back [ESC]</button>
+        </div>
+      </div>
+    </section>
+
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>

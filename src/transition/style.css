@@ -1,0 +1,125 @@
+/**
+ * Detail overlay: Repo 2 palette & typography
+ */
+.content {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow-y: auto;
+  font-family: "host-grotesk", sans-serif;
+  color: #9b9b9b;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.content__backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: #eaeeed;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.content__preview-img {
+  position: fixed;
+  margin: 0;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  aspect-ratio: 0.8;
+  overflow: hidden;
+}
+
+.content__preview-img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.content__group-list {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding-inline: calc(80vh + 1.5vw) var(--page-padding);
+  padding-block: var(--page-padding);
+}
+
+.content__back {
+  font-family: "host-grotesk", sans-serif;
+  font-weight: 400;
+  font-size: 0.857rem;
+  align-self: flex-start;
+  border: none;
+  background: none;
+  color: #111;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1.4;
+}
+
+.content__back:focus-visible {
+  outline: 1px solid #111;
+  outline-offset: 4px;
+}
+
+.content__group {
+  display: none;
+}
+
+.content__group.active {
+  display: block;
+}
+
+.content__title {
+  font-family: "ivyora-display", serif;
+  font-weight: 400;
+  font-size: clamp(2.25rem, 5.2vw, 4.75rem);
+  line-height: 1.02;
+  margin-bottom: 2.25rem;
+  margin-top: 24vh;
+  color: #141414;
+}
+
+.content__title:focus {
+  outline: none;
+}
+
+.content__description {
+  font-family: "SF Pro Text", "SF Pro Display", -apple-system, BlinkMacSystemFont,
+    system-ui, sans-serif;
+  margin-right: 10vw;
+  max-width: 50ch;
+  font-size: clamp(0.95rem, 1.5vw, 1.28rem);
+  line-height: 1.5;
+  color: #9b9b9b;
+}
+
+@media (max-width: 1023px) {
+  .content__preview-img {
+    position: relative;
+    width: 100%;
+    height: 42vh;
+    aspect-ratio: auto;
+  }
+
+  .content__group-list {
+    min-height: auto;
+    padding-inline: var(--page-padding);
+    padding-block: var(--page-padding);
+  }
+
+  .content__title {
+    margin-top: 1.75rem;
+    margin-bottom: 1.25rem;
+    font-size: clamp(1.85rem, 7.5vw, 3rem);
+  }
+
+  .content__description {
+    margin-right: 0;
+    max-width: 100%;
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+}
