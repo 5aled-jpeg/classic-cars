@@ -6,7 +6,7 @@ import Marquee from "./Marquee.js";
 
 gsap.registerPlugin(Flip, SplitText);
 
-/** Image-to-content transition linked with the detail carousel gallery */
+/** Image-to-content transition linked with per-car infinite detail gallery */
 export default class Transition {
   constructor({ onOpen, onClose } = {}) {
     this.onOpen = onOpen;
@@ -21,21 +21,18 @@ export default class Transition {
 
     this.galleryEl = document.querySelector("[data-gallery]");
     this.galleryList = document.querySelector("[data-gallery-list]");
-    this.galleryItems = document.querySelectorAll("[data-gallery-image]");
-    this.galleryInners = document.querySelectorAll(".c-marquee__item__inner");
     this.previewIndex = document.querySelector("[data-preview-index]");
 
     this.marquee = new Marquee({
       element: this.galleryEl,
       list: this.galleryList,
-      items: this.galleryItems,
       previewIndex: this.previewIndex,
-      onSelect: (carIndex) => this.switchCar(carIndex),
+      onSelect: (photoIndex) => this.switchPhoto(photoIndex),
     });
 
     this.activeWrapper = null;
-    this.openedIndex = 0;
-    this.currentIndex = 0;
+    this.currentCar = null;
+    this.currentPhotoIndex = 0;
     this.tl = null;
     this.split = null;
     this.state = "closed";
@@ -43,13 +40,55 @@ export default class Transition {
     this.preview.dataset.flipId = "preview";
   }
 
+  /** Populate the infinite marquee strip with the selected car's photo collection */
+  renderCarGallery(car) {
+    if (!this.galleryList) return [];
+
+    this.galleryList.innerHTML = "";
+    const photos = car?.gallery?.length ? car.gallery : [car.image];
+    const loops = Math.max(2, Math.ceil(28 / photos.length));
+    const frag = document.createDocumentFragment();
+
+    for (let loop = 0; loop < loops; loop += 1) {
+      photos.forEach((src, photoIndex) => {
+        const item = document.createElement("button");
+        item.type = "button";
+        const globalPos = loop * photos.length + photoIndex;
+        item.className =
+          globalPos % 4 === 2 ? "c-marquee__item wide" : "c-marquee__item";
+        item.dataset.galleryImage = "";
+        item.dataset.photoIndex = String(photoIndex);
+        item.setAttribute(
+          "aria-label",
+          `${car.title} photo ${photoIndex + 1} of ${photos.length}`
+        );
+
+        const inner = document.createElement("div");
+        inner.className = "c-marquee__item__inner";
+
+        const img = document.createElement("img");
+        img.src = src;
+        img.alt = `${car.title} — detail ${photoIndex + 1}`;
+
+        inner.appendChild(img);
+        item.appendChild(inner);
+        frag.appendChild(item);
+      });
+    }
+
+    this.galleryList.appendChild(frag);
+    const items = this.galleryList.querySelectorAll("[data-gallery-image]");
+    this.marquee.setItems(items);
+    return this.galleryList.querySelectorAll(".c-marquee__item__inner");
+  }
+
   /** Animate thumbnail wrapper to editorial detail gallery */
   async open(thumbnailWrapper, index) {
     if (this.state !== "closed") return;
     this.state = "opening";
     this.activeWrapper = thumbnailWrapper;
-    this.openedIndex = index;
-    this.currentIndex = index;
+    this.currentCar = CARS[index] || null;
+    this.currentPhotoIndex = 0;
 
     this.onOpen?.();
 
@@ -66,8 +105,9 @@ export default class Transition {
     this.content.setAttribute("aria-hidden", "false");
     this.content.scrollTop = 0;
 
+    const galleryInners = this.renderCarGallery(this.currentCar);
     this.marquee.measure();
-    this.marquee.focusCar(index);
+    this.marquee.focusPhoto(0);
 
     gsap.set(this.backdrop, { autoAlpha: 0 });
     gsap.set(this.topbar, { autoAlpha: 0 });
@@ -93,7 +133,7 @@ export default class Transition {
       .to(this.topbar, { autoAlpha: 1, duration: 0.5, ease: "power2.out" }, 0.35)
       .to(this.previewIndex, { autoAlpha: 1, duration: 0.5, ease: "power2.out" }, 0.5)
       .fromTo(
-        this.galleryInners,
+        galleryInners,
         {
           opacity: 0,
           clipPath: "polygon(0 100%, 100% 100%, 100% 100%, 0 100%)",
@@ -101,7 +141,7 @@ export default class Transition {
         {
           duration: 0.9,
           opacity: 1,
-          stagger: 0.025,
+          stagger: 0.02,
           ease: "expo.inOut",
           clipPath: "polygon(0 0%, 100% 0%, 100% 100%, 0 100%)",
           clearProps: "clipPath,opacity",
@@ -133,18 +173,16 @@ export default class Transition {
     });
   }
 
-  /** Switch displayed car photo, title, and description from the marquee gallery */
-  async switchCar(carIndex) {
-    if (this.state !== "open" || carIndex === this.currentIndex) return;
-    const car = CARS[carIndex];
-    if (!car) return;
+  /** Switch the main preview image within the current car's photo collection */
+  async switchPhoto(photoIndex) {
+    if (this.state !== "open" || !this.currentCar) return;
+    const photos = this.currentCar.gallery || [this.currentCar.image];
+    const nextSrc = photos[photoIndex];
+    if (!nextSrc || photoIndex === this.currentPhotoIndex) return;
 
-    this.currentIndex = carIndex;
-    this.split?.revert();
-    this.split = null;
-
-    this.previewImg.src = car.image;
-    this.previewImg.alt = car.title;
+    this.currentPhotoIndex = photoIndex;
+    this.previewImg.src = nextSrc;
+    this.previewImg.alt = `${this.currentCar.title} — photo ${photoIndex + 1}`;
 
     try {
       await this.previewImg.decode();
@@ -154,34 +192,11 @@ export default class Transition {
 
     this.applyAspectRatio();
 
-    this.groups.forEach((group) =>
-      group.classList.toggle("active", Number(group.dataset.index) === carIndex)
-    );
-
     gsap.fromTo(
       this.previewImg,
       { opacity: 0.45 },
-      { opacity: 1, duration: 0.4, ease: "power2.out", clearProps: "opacity" }
+      { opacity: 1, duration: 0.35, ease: "power2.out", clearProps: "opacity" }
     );
-
-    this.split = new SplitText(".content__group.active > *", {
-      type: "lines,chars",
-      charsClass: "char",
-    });
-
-    this.split.lines.forEach((line, i) => {
-      gsap.fromTo(
-        line.querySelectorAll(".char"),
-        { autoAlpha: 0 },
-        {
-          autoAlpha: 1,
-          duration: 0.65,
-          ease: "power3.out",
-          stagger: 0.006,
-          delay: i * 0.04,
-        }
-      );
-    });
   }
 
   /** Animate detail preview back to centered wave thumbnail */
@@ -233,7 +248,7 @@ export default class Transition {
       )
       .to(others, { autoAlpha: 1, duration: 0.5, ease: "power2.out" }, 0.5);
 
-    if (this.currentIndex !== this.openedIndex) {
+    if (this.currentPhotoIndex !== 0) {
       this.tl.to(
         this.preview,
         { autoAlpha: 0, duration: 0.2, ease: "power1.out" },
@@ -291,6 +306,11 @@ export default class Transition {
     this.split?.revert();
     this.split = null;
 
+    if (this.galleryList) {
+      this.galleryList.innerHTML = "";
+    }
+    this.marquee.setItems([]);
+
     gsap.set(this.content, { display: "none" });
     this.content.setAttribute("aria-hidden", "true");
     gsap.set(this.backdrop, { clearProps: "all" });
@@ -301,6 +321,8 @@ export default class Transition {
     gsap.set(this.previewImg, { clearProps: "all" });
 
     this.activeWrapper = null;
+    this.currentCar = null;
+    this.currentPhotoIndex = 0;
     this.tl = null;
     this.state = "closed";
 

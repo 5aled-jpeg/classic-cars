@@ -10,10 +10,10 @@ function clamp(min, max, value) {
 
 /** Infinite horizontal thumbnail carousel adapted from scroll-infinite-carousel */
 export default class Marquee {
-  constructor({ element, list, items, previewIndex, onSelect } = {}) {
+  constructor({ element, list, previewIndex, onSelect } = {}) {
     this.element = element;
     this.list = list;
-    this.items = [...(items || [])];
+    this.items = [];
     this.previewIndex = previewIndex;
     this.onSelect = onSelect;
 
@@ -22,7 +22,7 @@ export default class Marquee {
     this.hovered = false;
     this.hasInteracted = false;
     this.dragMoved = 0;
-    this.activeCarIndex = 0;
+    this.activePhotoIndex = 0;
     this.rafId = null;
     this.direction = "up";
     this.velocityValue = 0.45;
@@ -43,10 +43,15 @@ export default class Marquee {
     this.onMouseMoveHover = this.onMouseMoveHover.bind(this);
     this.onMouseLeave = this.onMouseLeave.bind(this);
     this.onMouseEnter = this.onMouseEnter.bind(this);
+    this.onListClick = this.onListClick.bind(this);
     this.onResize = this.onResize.bind(this);
     this.tick = this.tick.bind(this);
 
     this.bindEvents();
+  }
+
+  setItems(items) {
+    this.items = [...(items || [])];
   }
 
   measure() {
@@ -74,12 +79,12 @@ export default class Marquee {
     this.scroll.last = 0;
   }
 
-  focusCar(carIndex) {
-    this.activeCarIndex = carIndex;
+  focusPhoto(photoIndex) {
+    this.activePhotoIndex = photoIndex;
     this.hasInteracted = false;
 
     const targetItem = this.items.find(
-      (el) => Number(el.dataset.carIndex) === carIndex
+      (el) => Number(el.dataset.photoIndex) === photoIndex
     );
     if (targetItem && this.widthTotal > 0) {
       const shift = Math.max(0, targetItem.offset - 24);
@@ -89,8 +94,8 @@ export default class Marquee {
       this.layoutItems();
     }
 
-    this.updateIndexIndicator(carIndex);
-    this.markActiveItems(carIndex);
+    this.updateIndexIndicator(photoIndex);
+    this.markActiveItems(photoIndex);
   }
 
   enable() {
@@ -111,30 +116,44 @@ export default class Marquee {
     }
   }
 
-  markActiveItems(carIndex) {
+  markActiveItems(photoIndex) {
     this.items.forEach((el) => {
-      el.classList.toggle("is-active", Number(el.dataset.carIndex) === carIndex);
+      el.classList.toggle("is-active", Number(el.dataset.photoIndex) === photoIndex);
     });
   }
 
-  updateIndexIndicator(carIndex) {
+  updateIndexIndicator(photoIndex) {
     if (!this.previewIndex) return;
-    this.previewIndex.textContent = String(carIndex + 1).padStart(3, "0");
+    this.previewIndex.textContent = String(photoIndex + 1).padStart(3, "0");
   }
 
   selectItem(element, fromUser = true) {
-    const carIndex = Number(element.dataset.carIndex);
-    if (Number.isNaN(carIndex)) return;
+    const photoIndex = Number(element.dataset.photoIndex);
+    if (Number.isNaN(photoIndex)) return;
 
-    this.updateIndexIndicator(carIndex);
-    this.markActiveItems(carIndex);
+    this.updateIndexIndicator(photoIndex);
+    this.markActiveItems(photoIndex);
 
-    if (carIndex !== this.activeCarIndex) {
-      this.activeCarIndex = carIndex;
+    if (photoIndex !== this.activePhotoIndex) {
+      this.activePhotoIndex = photoIndex;
       if (fromUser) {
-        this.onSelect?.(carIndex);
+        this.onSelect?.(photoIndex);
       }
     }
+  }
+
+  onListClick(event) {
+    const item = event.target.closest("[data-gallery-image]");
+    if (!item || !this.isEnabled) return;
+
+    if (this.dragMoved > 6) {
+      event.preventDefault();
+      return;
+    }
+
+    event.preventDefault();
+    this.hasInteracted = true;
+    this.selectItem(item, true);
   }
 
   onTouchDown(event) {
@@ -162,9 +181,10 @@ export default class Marquee {
 
   onWheel(event) {
     if (!this.isEnabled) return;
-    const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY)
-      ? event.deltaX
-      : event.deltaY;
+    const delta =
+      Math.abs(event.deltaX) > Math.abs(event.deltaY)
+        ? event.deltaX
+        : event.deltaY;
     if (Math.abs(delta) > 0) {
       this.hasInteracted = true;
       this.scroll.target += delta * 0.55;
@@ -196,14 +216,15 @@ export default class Marquee {
 
   onResize() {
     if (!this.isEnabled) return;
-    const currentCar = this.activeCarIndex;
+    const currentPhoto = this.activePhotoIndex;
     this.measure();
-    this.focusCar(currentCar);
+    this.focusPhoto(currentPhoto);
   }
 
   bindEvents() {
     if (!this.list) return;
 
+    this.list.addEventListener("click", this.onListClick);
     this.list.addEventListener("mousedown", this.onTouchDown, { passive: true });
     window.addEventListener("mousemove", this.onTouchMove, { passive: true });
     window.addEventListener("mouseup", this.onTouchUp, { passive: true });
@@ -217,18 +238,6 @@ export default class Marquee {
     this.list.addEventListener("mousemove", this.onMouseMoveHover, { passive: true });
     this.list.addEventListener("mouseleave", this.onMouseLeave);
     window.addEventListener("resize", this.onResize);
-
-    this.items.forEach((element) => {
-      element.addEventListener("click", (e) => {
-        if (this.dragMoved > 6) {
-          e.preventDefault();
-          return;
-        }
-        e.preventDefault();
-        this.hasInteracted = true;
-        this.selectItem(e.currentTarget, true);
-      });
-    });
   }
 
   layoutItems() {
@@ -238,12 +247,9 @@ export default class Marquee {
       element.position = -this.scroll.current - element.extra;
       const offset = element.position + element.offset + element.width;
 
-      const isBefore = offset < 0;
-      const isAfter = offset > this.widthTotal;
-
-      if (this.direction === "up" && isBefore) {
+      if (this.direction === "up" && offset < 0) {
         element.extra -= this.widthTotal;
-      } else if (this.direction === "down" && isAfter) {
+      } else if (this.direction === "down" && offset > this.widthTotal) {
         element.extra += this.widthTotal;
       }
 
