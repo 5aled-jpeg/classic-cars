@@ -13,6 +13,7 @@ function renderCarShowcase() {
   const thumbnailWrapper = document.querySelector(".image-thumbnail-wrapper");
   const thumbnailImg = thumbnailWrapper?.querySelector(".image-thumbnail");
   const groupList = document.querySelector(".content__group-list");
+  const galleryList = document.querySelector("[data-gallery-list]");
 
   if (!leftColumn || !rightColumn || !thumbnailImg || !groupList) return;
 
@@ -55,6 +56,35 @@ function renderCarShowcase() {
   leftColumn.appendChild(leftFrag);
   rightColumn.appendChild(rightFrag);
   groupList.appendChild(groupFrag);
+
+  if (galleryList) {
+    const marqueeFrag = document.createDocumentFragment();
+    const loops = 3;
+    for (let loop = 0; loop < loops; loop += 1) {
+      CARS.forEach((car, index) => {
+        const item = document.createElement("button");
+        item.type = "button";
+        const globalPos = loop * CARS.length + index;
+        item.className =
+          globalPos % 4 === 2 ? "c-marquee__item wide" : "c-marquee__item";
+        item.dataset.galleryImage = "";
+        item.dataset.carIndex = String(index);
+        item.setAttribute("aria-label", `Show ${car.title}`);
+
+        const inner = document.createElement("div");
+        inner.className = "c-marquee__item__inner";
+
+        const img = document.createElement("img");
+        img.src = car.image;
+        img.alt = car.title;
+
+        inner.appendChild(img);
+        item.appendChild(inner);
+        marqueeFrag.appendChild(item);
+      });
+    }
+    galleryList.appendChild(marqueeFrag);
+  }
 
   if (CARS[0]) {
     thumbnailImg.src = CARS[0].image;
