@@ -1,31 +1,29 @@
 const imageCache = new Map();
 
 /**
- * Preloads all images from data-image attributes and img elements within a container.
+ * Preloads all images from data-image attributes, img elements within a container,
+ * and any extra image URLs (such as per-car detail galleries).
  *
  * @param {string} containerSelector
+ * @param {string[]} extraUrls
  * @returns {Promise<void>}
  */
-const preloadImages = (containerSelector) => {
+const preloadImages = (containerSelector, extraUrls = []) => {
   return new Promise((resolve) => {
     const container = document.querySelector(containerSelector);
+    const imagesToLoad = new Set(extraUrls.filter(Boolean));
 
-    if (!container) {
-      resolve();
-      return;
+    if (container) {
+      container.querySelectorAll("[data-image]").forEach((el) => {
+        const imgSrc = el.dataset.image;
+        if (imgSrc) imagesToLoad.add(imgSrc);
+      });
+
+      container.querySelectorAll("img").forEach((img) => {
+        const imgSrc = img.getAttribute("src");
+        if (imgSrc) imagesToLoad.add(imgSrc);
+      });
     }
-
-    const imagesToLoad = new Set();
-
-    container.querySelectorAll("[data-image]").forEach((el) => {
-      const imgSrc = el.dataset.image;
-      if (imgSrc) imagesToLoad.add(imgSrc);
-    });
-
-    container.querySelectorAll("img").forEach((img) => {
-      const imgSrc = img.getAttribute("src");
-      if (imgSrc) imagesToLoad.add(imgSrc);
-    });
 
     if (imagesToLoad.size === 0) {
       resolve();
@@ -35,10 +33,14 @@ const preloadImages = (containerSelector) => {
     let loaded = 0;
     const total = imagesToLoad.size;
 
+    const doneOne = () => {
+      loaded++;
+      if (loaded === total) resolve();
+    };
+
     imagesToLoad.forEach((src) => {
       if (imageCache.has(src)) {
-        loaded++;
-        if (loaded === total) resolve();
+        doneOne();
         return;
       }
 
@@ -46,15 +48,14 @@ const preloadImages = (containerSelector) => {
 
       img.onload = () => {
         imageCache.set(src, img);
-        loaded++;
-        if (loaded === total) resolve();
+        if (typeof img.decode === "function") {
+          img.decode().catch(() => {}).finally(doneOne);
+        } else {
+          doneOne();
+        }
       };
 
-      img.onerror = () => {
-        loaded++;
-        if (loaded === total) resolve();
-      };
-
+      img.onerror = doneOne;
       img.src = src;
     });
   });

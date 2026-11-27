@@ -8,10 +8,16 @@
   inset: 0;
   z-index: 1000;
   overflow: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   font-family: "host-grotesk", sans-serif;
   color: #9b9b9b;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.content::-webkit-scrollbar {
+  display: none;
 }
 
 .content__backdrop {
@@ -126,12 +132,17 @@
   padding: 0 var(--page-padding) var(--page-padding);
 }
 
-.content__preview-img {
-  position: relative;
+.content__preview-slot {
   flex-shrink: 0;
-  margin: 0;
   height: 100%;
   aspect-ratio: 0.8;
+}
+
+.content__preview-img {
+  position: relative;
+  margin: 0;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
 }
 
@@ -212,10 +223,15 @@
     gap: 1.5rem;
   }
 
-  .content__preview-img {
+  .content__preview-slot {
     width: 100%;
     height: 38vh;
     aspect-ratio: auto;
+  }
+
+  .content__preview-img {
+    width: 100%;
+    height: 100%;
   }
 
   .content__group-list {

@@ -233,7 +233,7 @@ export default class Marquee {
     this.list.addEventListener("touchmove", this.onTouchMove, { passive: true });
     this.list.addEventListener("touchend", this.onTouchUp, { passive: true });
 
-    this.element?.addEventListener("wheel", this.onWheel, { passive: true });
+    document.addEventListener("wheel", this.onWheel, { passive: true });
     this.list.addEventListener("mouseenter", this.onMouseEnter);
     this.list.addEventListener("mousemove", this.onMouseMoveHover, { passive: true });
     this.list.addEventListener("mouseleave", this.onMouseLeave);

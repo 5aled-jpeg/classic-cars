@@ -15,6 +15,7 @@ export default class Transition {
     this.content = document.querySelector(".content");
     this.backdrop = document.querySelector(".content__backdrop");
     this.topbar = document.querySelector(".content__topbar");
+    this.previewSlot = document.querySelector(".content__preview-slot");
     this.preview = document.querySelector(".content__preview-img");
     this.previewImg = this.preview.querySelector("img");
     this.groups = gsap.utils.toArray(".content__group");
@@ -184,6 +185,11 @@ export default class Transition {
     this.previewImg.src = nextSrc;
     this.previewImg.alt = `${this.currentCar.title} — photo ${photoIndex + 1}`;
 
+    if (this.previewImg.complete && this.previewImg.naturalWidth > 0) {
+      this.applyAspectRatio();
+      return;
+    }
+
     try {
       await this.previewImg.decode();
     } catch {
@@ -191,12 +197,6 @@ export default class Transition {
     }
 
     this.applyAspectRatio();
-
-    gsap.fromTo(
-      this.previewImg,
-      { opacity: 0.45 },
-      { opacity: 1, duration: 0.35, ease: "power2.out", clearProps: "opacity" }
-    );
   }
 
   /** Animate detail preview back to centered wave thumbnail */
@@ -263,8 +263,11 @@ export default class Transition {
       this.previewImg.naturalWidth > 0 &&
       this.previewImg.naturalHeight > 0
     ) {
-      this.preview.style.aspectRatio = `${this.previewImg.naturalWidth} / ${this.previewImg.naturalHeight}`;
+      const ratio = `${this.previewImg.naturalWidth} / ${this.previewImg.naturalHeight}`;
+      if (this.previewSlot) this.previewSlot.style.aspectRatio = ratio;
+      this.preview.style.aspectRatio = ratio;
     } else {
+      this.previewSlot?.style.removeProperty("aspect-ratio");
       this.preview.style.removeProperty("aspect-ratio");
     }
   }
@@ -317,6 +320,7 @@ export default class Transition {
     gsap.set(this.topbar, { clearProps: "all" });
     gsap.set(this.galleryEl, { clearProps: "all" });
     gsap.set(this.previewIndex, { clearProps: "all" });
+    if (this.previewSlot) gsap.set(this.previewSlot, { clearProps: "all" });
     gsap.set(this.preview, { clearProps: "all" });
     gsap.set(this.previewImg, { clearProps: "all" });
 

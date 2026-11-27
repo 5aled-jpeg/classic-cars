@@ -87,7 +87,11 @@ if (wrapper) {
     new Promise((resolve) => setTimeout(resolve, 2000)),
   ]);
 
-  Promise.all([preloadImages(".dual-wave-wrapper"), fontsReady]).then(() => {
+  const allCarImages = CARS.flatMap((car) =>
+    car.gallery?.length ? car.gallery : [car.image]
+  );
+
+  Promise.all([preloadImages(".dual-wave-wrapper", allCarImages), fontsReady]).then(() => {
     document.body.classList.remove("loading");
     animation.init();
 
