@@ -8,7 +8,7 @@ A cinematic classic cars showcase combining dual-wave scroll typography, seamles
 
 - **Dual-Wave Scroll Showcase:** Synchronized brand & model wave columns with a centered car preview (`GSAP` + `ScrollTrigger` + `ScrollSmoother`).
 - **Editorial Detail Transition:** Smooth `Flip` & `SplitText` transition from the center car thumbnail into the detail view (`← back` / `ESC` to return).
-- **Per-Car Infinite Gallery:** Horizontal drag & full-screen wheel-scrollable thumbnail strip displaying each car's multi-photo collection (`75` curated images across `9` classic cars).
+- **Per-Car Infinite Gallery:** Horizontal drag & full-screen wheel-scrollable thumbnail strip displaying each car's multi-photo collection (`90` curated images across `10` classic cars).
 
 ## Stack
 

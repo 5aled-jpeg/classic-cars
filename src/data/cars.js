@@ -182,4 +182,31 @@ export const CARS = [
     description:
       "A flat-plane-crank twin-turbo V8, carbon aero, and Nurburgring-honed suspension push front-mid-engine engineering to its modern zenith. Wearing its louvered hood and towering biplane wing, Affalterbach's flagship translates GT3 racecraft directly to the street.",
   },
+  {
+    id: "porsche-992-gt3-touring",
+    brand: "Porsche",
+    model: "992 GT3 Touring",
+    title: "Porsche 992 GT3 Touring",
+    image: "./cars/10-porsche-992-gt3-touring.jpg",
+    gallery: [
+      "./cars/10-porsche-992-gt3-touring.jpg",
+      "./cars/galleries/porsche-992-gt3-touring/02.jpg",
+      "./cars/galleries/porsche-992-gt3-touring/03.jpg",
+      "./cars/galleries/porsche-992-gt3-touring/04.jpg",
+      "./cars/galleries/porsche-992-gt3-touring/05.jpg",
+      "./cars/galleries/porsche-992-gt3-touring/06.jpg",
+      "./cars/galleries/porsche-992-gt3-touring/07.jpg",
+      "./cars/galleries/porsche-992-gt3-touring/08.jpg",
+      "./cars/galleries/porsche-992-gt3-touring/09.jpg",
+      "./cars/galleries/porsche-992-gt3-touring/10.jpg",
+      "./cars/galleries/porsche-992-gt3-touring/11.jpg",
+      "./cars/galleries/porsche-992-gt3-touring/12.jpg",
+      "./cars/galleries/porsche-992-gt3-touring/13.jpg",
+      "./cars/galleries/porsche-992-gt3-touring/14.jpg",
+      "./cars/galleries/porsche-992-gt3-touring/15.jpg",
+    ],
+    sourceUrl: "https://www.cosmos.so/e/1480312790",
+    description:
+      "Motorsport hardware clothed in restrained grand-touring understatement. Trading the swan-neck rear wing for a clean deployable spoiler, its naturally aspirated 4.0-liter flat-six still shrieks to 9,000 rpm behind double-wishbone front suspension.",
+  },
 ];
