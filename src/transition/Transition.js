@@ -146,6 +146,16 @@ export default class Transition {
     } catch {
       // Safe fallback if decode rejects mid-swap
     }
+
+    if (
+      window.matchMedia("(min-width: 1024px)").matches &&
+      this.previewImg.naturalWidth > 0 &&
+      this.previewImg.naturalHeight > 0
+    ) {
+      this.preview.style.aspectRatio = `${this.previewImg.naturalWidth} / ${this.previewImg.naturalHeight}`;
+    } else {
+      this.preview.style.removeProperty("aspect-ratio");
+    }
   }
 
   parts() {
