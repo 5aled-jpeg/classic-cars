@@ -3,7 +3,7 @@ import { ScrollSmoother, ScrollTrigger } from "gsap/all";
 import { CARS } from "./data/cars.js";
 import { DualWaveAnimation } from "./dual-wave/DualWaveAnimation.js";
 import Transition from "./transition/Transition.js";
-import { preloadImages } from "./utils.js";
+import { preloadUrls } from "./utils.js";
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
 
@@ -73,7 +73,14 @@ const smoother = ScrollSmoother.create({
 const wrapper = document.querySelector(".dual-wave-wrapper");
 
 if (wrapper) {
-  const animation = new DualWaveAnimation(wrapper);
+  const animation = new DualWaveAnimation(wrapper, {
+    onFocusChange: (index) => {
+      const car = CARS[index];
+      if (car?.gallery?.length) {
+        preloadUrls(car.gallery);
+      }
+    },
+  });
   const transition = new Transition({
     onOpen: () => smoother.paused(true),
     onClose: () => {
@@ -84,16 +91,22 @@ if (wrapper) {
 
   const fontsReady = Promise.race([
     document.fonts?.ready || Promise.resolve(),
-    new Promise((resolve) => setTimeout(resolve, 2000)),
+    new Promise((resolve) => setTimeout(resolve, 1500)),
   ]);
 
-  const allCarImages = CARS.flatMap((car) =>
-    car.gallery?.length ? car.gallery : [car.image]
-  );
+  const initialCovers = CARS.slice(0, 3).map((car) => car.image);
+  const initialPreload = Promise.race([
+    preloadUrls(initialCovers),
+    new Promise((resolve) => setTimeout(resolve, 1500)),
+  ]);
 
-  Promise.all([preloadImages(".dual-wave-wrapper", allCarImages), fontsReady]).then(() => {
+  Promise.all([initialPreload, fontsReady]).then(() => {
     document.body.classList.remove("loading");
     animation.init();
+
+    // Warm remaining wave covers and the active car's gallery while exploring
+    const remainingCovers = CARS.slice(3).map((car) => car.image);
+    preloadUrls(remainingCovers);
 
     const thumbnailWrapper = wrapper.querySelector(".image-thumbnail-wrapper");
     const backBtn = document.querySelector(".content__back");

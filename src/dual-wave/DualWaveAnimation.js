@@ -110,6 +110,7 @@ export class DualWaveAnimation {
     this.activeIndex = 0;
     this.setFocusedIndex(0);
     this.updateThumbnail(this.leftTexts[0]);
+    this.config.onFocusChange?.(0);
   }
 
   setFocusedIndex(focusedIndex) {
@@ -133,6 +134,7 @@ export class DualWaveAnimation {
   handleScroll(self) {
     const globalProgress = self.progress;
     const closestIndex = this.findClosestToViewportCenter();
+    const didChange = closestIndex !== this.activeIndex;
     this.activeIndex = closestIndex;
 
     this.updateColumn(
@@ -155,6 +157,10 @@ export class DualWaveAnimation {
 
     const focusedText = this.leftTexts[closestIndex];
     this.updateThumbnail(focusedText);
+
+    if (didChange) {
+      this.config.onFocusChange?.(closestIndex);
+    }
   }
 
   updateColumn(texts, setters, range, progress, focusedIndex, multiplier) {

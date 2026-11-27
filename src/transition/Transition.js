@@ -2,6 +2,7 @@ import { gsap } from "gsap";
 import { Flip } from "gsap/Flip";
 import { SplitText } from "gsap/SplitText";
 import { CARS } from "../data/cars.js";
+import { preloadUrls } from "../utils.js";
 import Marquee from "./Marquee.js";
 
 gsap.registerPlugin(Flip, SplitText);
@@ -90,6 +91,10 @@ export default class Transition {
     this.activeWrapper = thumbnailWrapper;
     this.currentCar = CARS[index] || null;
     this.currentPhotoIndex = 0;
+
+    if (this.currentCar?.gallery?.length) {
+      preloadUrls(this.currentCar.gallery);
+    }
 
     this.onOpen?.();
 
@@ -196,6 +201,7 @@ export default class Transition {
       // Safe fallback if decode rejects mid-swap
     }
 
+    if (this.currentPhotoIndex !== photoIndex) return;
     this.applyAspectRatio();
   }
 
